@@ -1,0 +1,948 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Senior Sysadmin Field Sheet</title>
+<meta name="claude:search" content="A searchable on-the-job cheat sheet for a senior hybrid systems administrator: commands, troubleshooting flows and gotchas for Active Directory, DNS, DHCP, Entra ID, Conditional Access, PKI, ADFS, Microsoft 365, VMware, Azure Local, Dell, Rubrik, Zerto, Linux and security operations. Aluminium-grey reference manual with a clickable hybrid environment map, copyable code blocks and a source list. Also called a runbook, quick reference or command crib sheet.">
+<meta name="description" content="Field cheat sheet for senior hybrid systems administrators: AD, DNS, DHCP, Entra ID, Conditional Access, PKI, ADFS, Microsoft 365, VMware, Azure Local, Dell, Rubrik, Zerto, Linux and security operations.">
+<meta name="theme-color" content="#e9eaec" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#141517" media="(prefers-color-scheme: dark)">
+<meta property="og:title" content="Senior Sysadmin Field Sheet">
+<meta property="og:description" content="Commands, troubleshooting flows and gotchas for hybrid on-prem + cloud systems administration.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230c0d0f'/%3E%3Cpath d='M7 11l6 5-6 5' stroke='%23ff4f00' stroke-width='3' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M16 22h9' stroke='%23e9eaec' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;700&family=Geist+Mono:wght@400;500&display=swap">
+<style>
+/* VOICE work: a reference manual used mid-incident, dense and calm
+   IDEA a field runbook from an ops binder: map of the estate, then one tabbed section per system
+   PICTURE a hybrid estate map, on-prem stations to cloud stations joined by the sync bridge, each a link
+   COLOUR aluminium ground, black ink, orange pointer for weak spots and danger; night #141517
+   TYPE Geist 500 + Geist, Geist Mono for commands
+   LAYOUT title and search across the top, map full width under it, then sections in two columns (flow | commands) stacking under 900px */
+:root{color-scheme:light;--bg:#e9eaec;--ink:#0c0d0f;--mut:#4d5157;--card:#f7f7f8;--line:#c9cbcf;--acc:#ff4f00;--accs:#fff0e8;--code:#101114;--codeink:#e6e7ea}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#141517;--ink:#e8e9eb;--mut:#a3a7ad;--card:#1d1f22;--line:#33363b;--accs:#2a1a12;--code:#0b0c0d}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#141517;--ink:#e8e9eb;--mut:#a3a7ad;--card:#1d1f22;--line:#33363b;--accs:#2a1a12;--code:#0b0c0d}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:76px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Geist,system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}
+.band{padding-block:clamp(24px,3.5vw,52px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-weight:500;font-size:clamp(32px,4.6vw,50px);line-height:1.05;letter-spacing:-.02em;margin:0 0 10px;text-wrap:balance}
+h2{font-weight:500;font-size:clamp(24px,2.6vw,30px);line-height:1.1;letter-spacing:-.015em;margin:0 0 6px;text-wrap:balance}
+h3{font-size:16px;font-weight:700;margin:18px 0 6px}
+p{margin:0 0 10px;max-width:70ch}
+.lede{color:var(--mut);font-size:17px}
+.top{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:24px;align-items:end}
+.find{display:flex;gap:8px;flex-wrap:wrap}
+.find input{flex:1;font:16px Geist,sans-serif;padding:11px 14px;border:1.5px solid var(--ink);border-radius:6px;background:var(--card);color:var(--ink);min-height:44px}
+.find input:focus{outline:3px solid var(--acc);outline-offset:1px}
+.find small{width:100%;color:var(--mut);font-size:13px}
+.map{display:grid;grid-template-columns:minmax(0,1fr) 150px minmax(0,1fr);gap:0;margin-top:22px;border:1.5px solid var(--ink);border-radius:8px;overflow:hidden;background:var(--card)}
+.zone{padding:16px}
+.zone h4{margin:0 0 10px;font-size:14px;font-weight:500;color:var(--mut)}
+.st{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
+.st a{display:block;text-decoration:none;border:1px solid var(--line);border-radius:6px;padding:9px 10px;background:var(--bg);font-size:14px;line-height:1.25;min-height:44px;transition:border-color .15s}
+.st a:hover,.st a:focus{border-color:var(--ink)}
+.st a b{display:block;font-weight:500}
+.st a span{color:var(--mut);font-size:13px}
+.st a.weak{border:1.5px solid var(--acc);background:var(--accs)}
+.bridge{background:var(--ink);color:var(--bg);display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:14px 10px;gap:10px;position:relative}
+.bridge a{color:var(--bg);text-decoration:none;font-size:14px;border:1px solid color-mix(in srgb,var(--bg) 40%,transparent);border-radius:6px;padding:8px;width:100%}
+.bridge a:hover{border-color:var(--acc)}
+.pipe{width:100%;height:4px;background:repeating-linear-gradient(90deg,var(--acc) 0 10px,transparent 10px 16px);animation:flow 1.2s linear infinite;background-size:16px 4px}
+@keyframes flow{to{background-position:16px 0}}
+@media(prefers-reduced-motion:reduce){.pipe{animation:none}}
+.key{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--mut);margin-top:10px}
+.key i{display:inline-block;width:12px;height:12px;border:1.5px solid var(--acc);background:var(--accs);border-radius:3px;vertical-align:-1px;margin-right:6px}
+nav.scroll{position:relative;display:flex;gap:6px;overflow-x:auto;padding:10px max(5vw,16px);background:var(--ink);scrollbar-width:thin}
+nav.scroll a{flex:none;color:var(--bg);text-decoration:none;font-size:14px;padding:8px 10px;border-radius:5px}
+nav.scroll a:hover,nav.scroll a:focus{background:color-mix(in srgb,var(--bg) 18%,transparent)}
+@media(min-width:900px){nav.scroll{position:sticky;top:0;z-index:5}}
+section.sec{border-top:1.5px solid var(--ink)}
+section.weak{border-top:4px solid var(--acc)}
+.tag{display:inline-block;font-size:13px;background:var(--acc);color:#fff;border-radius:4px;padding:1px 8px;margin-left:6px;vertical-align:4px;font-weight:500}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:28px;margin-top:14px}
+.cols>div>h3:first-child{margin-top:0}
+ol,ul{margin:0 0 10px;padding-left:22px}
+li{margin:3px 0}
+.flow li::marker{font-weight:700}
+.gotcha{border-left:3px solid var(--acc);background:var(--card);padding:10px 14px;border-radius:0 6px 6px 0;margin:10px 0}
+.gotcha h3{margin-top:0}
+.gotcha ul{margin:0}
+.cb{position:relative;margin:8px 0 12px}
+pre{margin:0;background:var(--code);color:var(--codeink);padding:14px 14px 12px;border-radius:6px;font:13.5px/1.55 "Geist Mono",ui-monospace,Consolas,monospace;overflow-x:auto;white-space:pre}
+pre .c{color:#8d939b}
+.cp{position:absolute;top:6px;right:6px;font:13px Geist,sans-serif;background:#2b2e33;color:#e6e7ea;border:1px solid #474b52;border-radius:4px;padding:4px 10px;cursor:pointer;min-height:30px}
+.cp:hover,.cp:focus{border-color:var(--acc);outline:none}
+code{font-family:"Geist Mono",ui-monospace,monospace;font-size:.9em;background:var(--card);border:1px solid var(--line);padding:0 4px;border-radius:3px;overflow-wrap:anywhere}
+.tbl{overflow-x:auto;margin:8px 0 12px}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:500;color:var(--mut);border-bottom:1.5px solid var(--ink)}
+td:first-child{white-space:nowrap;font-family:"Geist Mono",monospace;font-size:13.5px}
+.hide{display:none!important}
+#none{display:none;padding:24px max(5vw,16px);color:var(--mut)}
+.src li{font-size:14.5px}
+footer{color:var(--mut);font-size:13px}
+@media(max-width:900px){.cols{grid-template-columns:minmax(0,1fr)}.top{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:700px){.map{grid-template-columns:minmax(0,1fr)}.bridge{flex-direction:row;flex-wrap:wrap}.bridge a{width:auto;flex:1}.pipe{display:none}}
+.tools{display:flex;gap:8px;flex-wrap:wrap;width:100%}
+.tbtn{font:14px Geist,sans-serif;min-height:44px;padding:8px 14px;border:1.5px solid var(--ink);border-radius:6px;background:transparent;color:var(--ink);cursor:pointer}
+.tbtn[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.tbtn:focus-visible,.cp:focus-visible,nav.scroll a:focus-visible,.totop:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+body.wrap pre{white-space:pre-wrap;overflow-wrap:anywhere}
+.totop{position:fixed;right:max(14px,env(safe-area-inset-right,0px));bottom:max(14px,env(safe-area-inset-bottom,0px));width:48px;height:48px;border-radius:50%;border:0;background:var(--acc);color:#fff;font:22px/1 Geist,sans-serif;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.25);opacity:0;pointer-events:none;transition:opacity .2s;z-index:6}
+.totop.on{opacity:1;pointer-events:auto}
+@media(max-width:600px){
+body{font-size:15.5px}
+.band{padding-block:22px}
+h1{font-size:30px}
+h2{font-size:22px}
+.lede{font-size:16px}
+.tag{vertical-align:2px}
+.cols{gap:6px;margin-top:8px}
+nav.scroll{position:sticky;top:0;z-index:5;padding:6px 12px;gap:2px}
+nav.scroll a{min-height:40px;display:flex;align-items:center;padding:6px 10px}
+.st{grid-template-columns:repeat(2,minmax(0,1fr))}
+.st a span{display:none}
+.zone{padding:12px}
+pre{font-size:12.5px;padding:40px 12px 12px}
+ol,ul{padding-left:20px}
+.gotcha{padding:10px 12px}
+table{font-size:13px}th,td{padding:6px 4px}td:first-child{white-space:normal}
+}
+@media print{nav.scroll,.find,.totop,.cp,.key{display:none!important}body{background:#fff;color:#000}pre{white-space:pre-wrap;background:#f3f3f3;color:#000}section.sec{break-inside:auto}.map{display:none}}
+</style>
+</head>
+<body>
+<header class="band">
+<div class="wrap">
+<div class="top">
+<div>
+<h1>Senior sysadmin field sheet: hybrid on-prem + cloud</h1>
+<p class="lede">Commands, "if X breaks, check Y" flows and the gotchas that bite in production. Current tooling only: Microsoft Graph PowerShell, ExchangeOnlineManagement, VCF PowerCLI. Orange marks the areas to drill hardest.</p>
+</div>
+<div class="find">
+<input id="q" type="search" placeholder="Filter: e.g. lockout, CRL, 53003, snapshot" aria-label="Filter the cheat sheet">
+<small id="qn">Type to show only the sections that mention a word.</small>
+<div class="tools"><button class="tbtn" id="wrapbtn" type="button" aria-pressed="false">Wrap long code lines</button><button class="tbtn" id="clr" type="button">Clear filter</button></div>
+</div>
+</div>
+<div class="map" aria-label="Map of the hybrid estate">
+<div class="zone">
+<h4>On-premises</h4>
+<div class="st">
+<a href="#ad"><b>AD DS</b><span>DCs, replication, GPO</span></a>
+<a href="#dns"><b>DNS + DHCP</b><span>SRV, scavenging, failover</span></a>
+<a href="#pki" class="weak"><b>AD CS / PKI</b><span>CRL, templates, mapping</span></a>
+<a href="#adfs"><b>ADFS</b><span>Federation, token certs</span></a>
+<a href="#vmware"><b>vSphere</b><span>ESXi, vCenter, PowerCLI</span></a>
+<a href="#infra"><b>Azure Local + Dell</b><span>S2D cluster, iDRAC</span></a>
+<a href="#bcdr"><b>Rubrik + Zerto</b><span>Backup, replication, DR</span></a>
+<a href="#linux"><b>Linux servers</b><span>systemd, disk, SSSD</span></a>
+</div>
+</div>
+<div class="bridge">
+<span style="font-size:13px">Hybrid identity</span>
+<div class="pipe"></div>
+<a href="#sync">Entra Connect Sync</a>
+<a href="#adfs">ADFS / PHS</a>
+<div class="pipe"></div>
+</div>
+<div class="zone">
+<h4>Microsoft cloud</h4>
+<div class="st">
+<a href="#entra"><b>Entra ID</b><span>Graph PowerShell</span></a>
+<a href="#ca" class="weak"><b>Conditional Access</b><span>Policies, sign-in logs</span></a>
+<a href="#sso"><b>Enterprise apps</b><span>SAML / OIDC SSO</span></a>
+<a href="#m365"><b>Exchange Online</b><span>Mail flow, mailboxes</span></a>
+<a href="#m365"><b>Teams, SharePoint, OneDrive</b><span>Access, offboarding</span></a>
+<a href="#sec"><b>Security / SOC</b><span>Event IDs, KQL, IR</span></a>
+</div>
+</div>
+</div>
+<div class="key"><span><i></i>Weak spot from your prep: extra depth below</span><span>Every code block has a Copy button</span></div>
+</div>
+</header>
+
+<nav class="scroll" aria-label="Sections">
+<a href="#triage">Triage</a><a href="#ad">AD DS</a><a href="#dns">DNS/DHCP</a><a href="#sync">Entra Connect</a><a href="#entra">Entra + Graph</a><a href="#ca">Conditional Access</a><a href="#sso">SSO apps</a><a href="#adfs">ADFS</a><a href="#pki">PKI</a><a href="#m365">M365</a><a href="#vmware">VMware</a><a href="#infra">Azure Local/Dell</a><a href="#bcdr">Rubrik/Zerto</a><a href="#linux">Linux</a><a href="#sec">Security</a><a href="#habits">Senior habits</a><a href="#sources">Sources</a>
+</nav>
+<div id="none">Nothing matches that filter. Try a shorter word.</div>
+
+<main>
+<section class="band sec" id="triage"><div class="wrap">
+<h2>Triage: scope it before you touch it</h2>
+<p>Most outages are solved faster by narrowing the blast radius than by guessing the fix.</p>
+<div class="cols"><div>
+<h3>First 15 minutes</h3>
+<ol class="flow">
+<li><b>Who and how many?</b> One user, one site, one app, or everyone? One user points at the account or device; everyone points at a shared dependency (DNS, DC, cert, CA policy, network).</li>
+<li><b>What changed?</b> Check change calendar, recent GPO/CA edits, patches, cert expiry dates, Entra audit log.</li>
+<li><b>Is it name resolution?</b> Resolve the name from the failing client, against the DNS server it actually uses.</li>
+<li><b>Is it time?</b> Kerberos fails beyond 5 minutes of skew by default; SAML and TOTP also care.</li>
+<li><b>Is it a certificate?</b> Expired, untrusted chain, or revocation (CRL) unreachable.</li>
+<li><b>Is it auth or authorization?</b> Sign-in logs and Security event log tell you which.</li>
+<li><b>Communicate.</b> Post status early, with the next update time. Then fix, then write the root cause.</li>
+</ol>
+</div><div>
+<h3>Quick checks from any Windows box</h3>
+<div class="cb"><pre><span class="c"># Who am I, which DC served me, what's my time source</span>
+whoami /all
+nltest /dsgetdc:corp.example.com
+w32tm /query /status
+<span class="c"># Name and port reachability</span>
+Resolve-DnsName app.corp.example.com
+Test-NetConnection app.corp.example.com -Port 443
+<span class="c"># Recent errors in System log</span>
+Get-WinEvent -FilterHashtable @{LogName='System';Level=2;StartTime=(Get-Date).AddHours(-2)} |
+  Select TimeCreated,ProviderName,Id,Message -First 30</pre></div>
+<div class="gotcha"><h3>Read-only first</h3><ul>
+<li>Run the <code>Get-</code> version before any <code>Set-</code>/<code>Remove-</code>. Use <code>-WhatIf</code> where supported.</li>
+<li>Pipe bulk changes to <code>Export-Csv</code> first so you have a before-state to roll back from.</li>
+</ul></div>
+</div></div>
+</div></section>
+
+<section class="band sec" id="ad"><div class="wrap">
+<h2>Active Directory: health first, then the user</h2>
+<div class="cols"><div>
+<h3>If logons or GPOs fail across a site</h3>
+<ol class="flow">
+<li><code>dcdiag /e /q</code> for errors on every DC.</li>
+<li><code>repadmin /replsummary</code>: any DC with failures or a large delta?</li>
+<li>Check DC DNS: each DC points at another DC first, itself second, never public DNS.</li>
+<li>Check time on the PDC emulator of the forest root (it should sync to a reliable external source; others follow the domain hierarchy).</li>
+<li>Check SYSVOL/NETLOGON shares exist (<code>net share</code>) and DFSR is healthy.</li>
+</ol>
+<h3>Account lockouts</h3>
+<ol class="flow">
+<li>Find the PDC emulator; lockouts are processed there. Event <b>4740</b> on it names the caller computer.</li>
+<li>On that computer, look for stale creds: mapped drives, scheduled tasks, services, phones with old mail passwords, Credential Manager.</li>
+<li>4771 (Kerberos pre-auth failed) and 4625 (failed logon) show where bad passwords come from.</li>
+</ol>
+</div><div>
+<h3>Commands</h3>
+<div class="cb"><pre><span class="c"># Health and replication</span>
+dcdiag /e /q
+repadmin /replsummary
+repadmin /showrepl * /csv | ConvertFrom-Csv | Where 'Number of Failures' -gt 0
+repadmin /syncall /AdeP          <span class="c"># push replication everywhere</span>
+netdom query fsmo
+Get-ADDomainController -Filter * | Select Name,Site,IPv4Address,IsGlobalCatalog,OperatingSystem
+
+<span class="c"># Lockouts</span>
+$pdc = (Get-ADDomain).PDCEmulator
+Get-WinEvent -ComputerName $pdc -FilterHashtable @{LogName='Security';Id=4740} -MaxEvents 20 |
+  Select TimeCreated,@{n='User';e={$_.Properties[0].Value}},@{n='From';e={$_.Properties[1].Value}}
+Search-ADAccount -LockedOut | Select Name,SamAccountName
+Get-ADUser jdoe -Properties LockedOut,BadLogonCount,LastBadPasswordAttempt,PasswordLastSet
+Unlock-ADAccount jdoe
+
+<span class="c"># Secure channel / trust broken ("trust relationship failed")</span>
+Test-ComputerSecureChannel -Verbose
+Test-ComputerSecureChannel -Repair -Credential (Get-Credential)
+
+<span class="c"># Group Policy</span>
+gpresult /h C:\temp\rsop.html /f
+gpupdate /force
+Backup-GPO -All -Path \\fs01\gpo-backups
+
+<span class="c"># Recycle Bin restore (feature must already be enabled)</span>
+Get-ADObject -Filter 'isDeleted -eq $true -and Name -like "*jdoe*"' -IncludeDeletedObjects |
+  Restore-ADObject</pre></div>
+<div class="gotcha"><h3>Gotchas</h3><ul>
+<li><b>Never restore a DC from a VM snapshot</b> or an old image to "fix" it. Use system-state backup or demote/rebuild. Snapshot rollbacks can cause USN rollback.</li>
+<li><b>Seizing FSMO</b> (<code>Move-ADDirectoryServerOperationMasterRole -Force</code>) is one-way: the old holder must never come back online.</li>
+<li><b>krbtgt reset</b>: reset twice, waiting for full replication (and at least the max ticket lifetime) between resets.</li>
+<li>Enable the AD Recycle Bin before you need it. It can't be turned off.</li>
+<li>Kerberoasting exposure: <code>Get-ADUser -Filter 'ServicePrincipalName -like "*"' -Properties ServicePrincipalName</code>. Move services to gMSAs.</li>
+</ul></div>
+</div></div>
+</div></section>
+
+<section class="band sec" id="dns"><div class="wrap">
+<h2>DNS and DHCP: it's always DNS until proven otherwise</h2>
+<div class="cols"><div>
+<h3>Clients can't find a DC</h3>
+<ol class="flow">
+<li>Query the SRV record from the client: <code>Resolve-DnsName _ldap._tcp.dc._msdcs.corp.example.com -Type SRV</code>.</li>
+<li>If missing, restart Netlogon on the DC (re-registers SRV records) or run <code>nltest /dsregdns</code>.</li>
+<li>Confirm the client's DNS server is an internal AD DNS server, not a router or public resolver.</li>
+</ol>
+<h3>No IP / APIPA (169.254.x.x)</h3>
+<ol class="flow">
+<li>Scope full? Check scope statistics.</li>
+<li>Different VLAN? The router needs a DHCP relay (ip helper-address) pointing at the DHCP server.</li>
+<li>Server authorized in AD? Failover partner in sync?</li>
+</ol>
+<div class="gotcha"><h3>Gotchas</h3><ul>
+<li>Scavenging only works when enabled on the server <b>and</b> the zone. Default no-refresh + refresh = 7 + 7 days. Static records have no timestamp and are never scavenged.</li>
+<li>Conditional forwarders stored in AD replicate per the scope you choose; check scope before blaming replication.</li>
+<li>DHCP failover replicates leases, not every scope option change: run a replication after edits.</li>
+</ul></div>
+</div><div>
+<h3>Commands</h3>
+<div class="cb"><pre><span class="c"># DNS client side</span>
+Resolve-DnsName host.corp.example.com -Server 10.0.0.10
+Resolve-DnsName example.com -Type MX
+ipconfig /flushdns ; ipconfig /registerdns
+Get-DnsClientServerAddress -AddressFamily IPv4
+
+<span class="c"># DNS server side</span>
+Get-DnsServerZone
+Get-DnsServerResourceRecord -ZoneName corp.example.com -Name app
+Get-DnsServerForwarder
+Clear-DnsServerCache -Force
+Get-DnsServerScavenging
+Test-DnsServer -IPAddress 10.0.0.10 -ZoneName corp.example.com
+
+<span class="c"># DHCP</span>
+Get-DhcpServerInDC                         <span class="c"># authorized servers</span>
+Get-DhcpServerv4Scope -ComputerName dhcp01
+Get-DhcpServerv4ScopeStatistics -ComputerName dhcp01 | Sort PercentageInUse -Desc
+Get-DhcpServerv4Lease -ComputerName dhcp01 -ScopeId 10.1.20.0 | Where HostName -like "*lap*"
+Get-DhcpServerv4Failover -ComputerName dhcp01
+Invoke-DhcpServerv4FailoverReplication -ComputerName dhcp01 -Force
+Export-DhcpServer -ComputerName dhcp01 -File C:\temp\dhcp.xml -Leases</pre></div>
+</div></div>
+</div></section>
+
+<section class="band sec" id="sync"><div class="wrap">
+<h2>Entra Connect Sync: the bridge everything depends on</h2>
+<div class="cols"><div>
+<h3>A user change didn't reach the cloud</h3>
+<ol class="flow">
+<li>Is the object in a synced OU and matching the sync filters?</li>
+<li>Is the scheduler enabled and not in staging mode? (<code>Get-ADSyncScheduler</code>)</li>
+<li>Check sync errors in the Entra admin center (Entra Connect &gt; Connect Health) or in Synchronization Service Manager.</li>
+<li>Common error: duplicate <code>proxyAddresses</code> or UPN. Fix the duplicate on-prem, then run a delta sync.</li>
+<li>Password not syncing: <code>Invoke-ADSyncDiagnostics -PasswordSync</code> on the sync server.</li>
+</ol>
+<div class="gotcha"><h3>Gotchas</h3><ul>
+<li><b>Accidental delete protection</b> stops exports over 500 deletions by default. If it trips, find out why before you disable it.</li>
+<li><b>Soft match</b> joins on SMTP/UPN; <b>hard match</b> uses sourceAnchor (ms-DS-ConsistencyGuid / ImmutableId). Know which you're relying on before a migration.</li>
+<li>Keep a second server in <b>staging mode</b> as your DR; switching it to active is a supported recovery.</li>
+<li>Synced attributes are mastered on-prem. Editing them in the cloud fails or gets overwritten.</li>
+<li>Old Entra Connect versions get retired. Track the version history page and upgrade on schedule.</li>
+</ul></div>
+</div><div>
+<h3>Commands (on the sync server)</h3>
+<div class="cb"><pre>Import-Module ADSync
+Get-ADSyncScheduler                    <span class="c"># interval, StagingModeEnabled, SyncCycleEnabled</span>
+Start-ADSyncSyncCycle -PolicyType Delta
+Start-ADSyncSyncCycle -PolicyType Initial   <span class="c"># after filter/rule changes only</span>
+
+<span class="c"># Pause sync for maintenance, then resume</span>
+Set-ADSyncScheduler -SyncCycleEnabled $false
+Set-ADSyncScheduler -SyncCycleEnabled $true
+
+<span class="c"># Run history and connector status</span>
+Get-ADSyncRunProfileResult -NumberRequested 10 |
+  Select ConnectorName,RunProfileName,Result,StartDate,EndDate
+
+<span class="c"># Built-in troubleshooter</span>
+Import-Module AdSyncDiagnostics
+Invoke-ADSyncDiagnostics -PasswordSync
+
+<span class="c"># Check how the cloud object is anchored</span>
+Get-MgUser -UserId jdoe@example.com -Property OnPremisesImmutableId,OnPremisesSyncEnabled,OnPremisesLastSyncDateTime |
+  Select OnPremisesImmutableId,OnPremisesSyncEnabled,OnPremisesLastSyncDateTime</pre></div>
+</div></div>
+</div></section>
+
+<section class="band sec" id="entra"><div class="wrap">
+<h2>Entra ID with Microsoft Graph PowerShell</h2>
+<p>MSOnline and AzureAD modules are retired. Use <b>Microsoft.Graph</b> (or <b>Microsoft.Entra</b>, which offers AzureAD-style names like <code>Get-EntraUser</code>). Graph scopes are least-privilege: ask only for what the task needs.</p>
+<div class="cols"><div>
+<h3>Compromised account: contain in this order</h3>
+<ol class="flow">
+<li>Disable sign-in (on-prem first if synced, then sync, or block in cloud).</li>
+<li>Revoke sessions and refresh tokens.</li>
+<li>Reset password (on-prem if synced).</li>
+<li>Review and remove unknown MFA methods.</li>
+<li>Check inbox rules, forwarding, OAuth app consents, and recent sign-ins/audit log.</li>
+<li>Re-enable with a fresh MFA registration; document the timeline.</li>
+</ol>
+<div class="gotcha"><h3>Gotchas</h3><ul>
+<li>Advanced filters (<code>endsWith</code>, <code>$count</code>) need <code>-ConsistencyLevel eventual -CountVariable c</code>.</li>
+<li>Get-MgUser returns few properties by default; ask with <code>-Property</code>.</li>
+<li>Use <code>-All</code> or you get only the first page.</li>
+<li>Sign-in log queries need Entra ID P1 and <code>AuditLog.Read.All</code>.</li>
+</ul></div>
+</div><div>
+<h3>Commands</h3>
+<div class="cb"><pre>Install-Module Microsoft.Graph -Scope CurrentUser
+Connect-MgGraph -Scopes "User.ReadWrite.All","Group.ReadWrite.All","AuditLog.Read.All"
+Get-MgContext                               <span class="c"># who/which tenant/which scopes</span>
+Find-MgGraphCommand -Command Get-MgUser | Select -First 1 -Expand Permissions
+
+<span class="c"># Users</span>
+Get-MgUser -UserId jdoe@example.com -Property DisplayName,AccountEnabled,UserType,SignInActivity
+Get-MgUser -Filter "accountEnabled eq false" -All | Select DisplayName,UserPrincipalName
+Get-MgUser -Filter "endsWith(mail,'@contoso.com')" -ConsistencyLevel eventual -CountVariable c -All
+
+<span class="c"># Contain</span>
+Update-MgUser -UserId jdoe@example.com -AccountEnabled:$false
+Revoke-MgUserSignInSession -UserId jdoe@example.com
+Get-MgUserAuthenticationMethod -UserId jdoe@example.com
+
+<span class="c"># Licenses</span>
+Get-MgSubscribedSku | Select SkuPartNumber,SkuId,ConsumedUnits
+$sku = (Get-MgSubscribedSku | Where SkuPartNumber -eq 'ENTERPRISEPACK').SkuId
+Set-MgUserLicense -UserId jdoe@example.com -AddLicenses @{SkuId=$sku} -RemoveLicenses @()
+
+<span class="c"># Groups and roles</span>
+Get-MgGroupMember -GroupId &lt;groupId&gt; -All
+Get-MgDirectoryRole | ForEach { $_.DisplayName; Get-MgDirectoryRoleMember -DirectoryRoleId $_.Id }
+
+<span class="c"># Sign-ins for one user</span>
+Get-MgAuditLogSignIn -Filter "userPrincipalName eq 'jdoe@example.com'" -Top 20 |
+  Select CreatedDateTime,AppDisplayName,IpAddress,@{n='Err';e={$_.Status.ErrorCode}},ConditionalAccessStatus</pre></div>
+</div></div>
+</div></section>
+
+<section class="band sec weak" id="ca"><div class="wrap">
+<h2>Conditional Access: test in report-only, never lock yourself out <span class="tag">Drill this</span></h2>
+<p>CA is "if these signals, then require or block". Every policy that applies is evaluated together: a <b>block wins</b>, and all required grant controls from every applying policy must be met.</p>
+<div class="cols"><div>
+<h3>"User says they're blocked" flow</h3>
+<ol class="flow">
+<li>Entra admin center &gt; Sign-in logs, find the failure, note the error code and correlation ID.</li>
+<li>Open the <b>Conditional Access</b> tab on that sign-in: which policies applied, which failed, which were "not applied" and why.</li>
+<li>Re-create the scenario in the <b>What If</b> tool (user, app, platform, location, device state).</li>
+<li>Fix the cause (device not compliant, missing MFA method, wrong location), not the policy, unless the policy is wrong.</li>
+<li>If the policy is wrong, edit in report-only first, check impact for a few days, then turn it on.</li>
+</ol>
+<h3>Sign-in error codes you'll see</h3>
+<div class="tbl"><table>
+<thead><tr><th>Code</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td>53003</td><td>Blocked by a Conditional Access policy</td></tr>
+<tr><td>53000</td><td>Device not compliant / not managed as required</td></tr>
+<tr><td>50076</td><td>MFA required (strong auth needed, new location etc.)</td></tr>
+<tr><td>50074</td><td>Strong authentication required, user hasn't completed it</td></tr>
+<tr><td>50158</td><td>External security challenge not satisfied</td></tr>
+</tbody></table></div>
+</div><div>
+<h3>Baseline you should be able to explain</h3>
+<ul>
+<li><b>Two emergency access (break-glass) accounts</b>: cloud-only, excluded from CA, phishing-resistant auth (FIDO2/passkey), monitored with an alert on every sign-in.</li>
+<li>Require MFA for all users; stronger <b>authentication strength</b> (phishing-resistant) for admin roles.</li>
+<li>Block legacy authentication (client apps: Exchange ActiveSync, other clients).</li>
+<li>Require compliant or hybrid-joined device for sensitive apps.</li>
+<li>Sign-in risk / user risk policies need Entra ID P2. Plain CA needs P1.</li>
+<li>Turn off <b>Security defaults</b> before relying on CA; they can't run together.</li>
+<li>Exclude service accounts carefully; prefer workload identities with their own policies.</li>
+</ul>
+<div class="cb"><pre><span class="c"># Inventory and export every policy before a change</span>
+Connect-MgGraph -Scopes "Policy.Read.All"
+Get-MgIdentityConditionalAccessPolicy -All |
+  Select DisplayName,State,CreatedDateTime,ModifiedDateTime
+Get-MgIdentityConditionalAccessPolicy -All | ForEach {
+  $_ | ConvertTo-Json -Depth 10 | Out-File ".\CA-$($_.DisplayName -replace '[\\/:*?""&lt;&gt;|]','_').json" }
+Get-MgIdentityConditionalAccessNamedLocation -All
+
+<span class="c"># Who hit CA failures in the last day</span>
+Get-MgAuditLogSignIn -Filter "status/errorCode eq 53003 and createdDateTime ge $((Get-Date).AddDays(-1).ToString('yyyy-MM-ddTHH:mm:ssZ'))" -All |
+  Group UserPrincipalName | Sort Count -Desc</pre></div>
+<div class="gotcha"><h3>Gotchas</h3><ul>
+<li>A block policy on "All users + All resources" with no exclusions locks out everyone, including you. Always exclude break-glass and start in <b>report-only</b>.</li>
+<li>States are <code>enabled</code>, <code>disabled</code>, <code>enabledForReportingButNotEnforced</code>.</li>
+<li>Named location "trusted" IPs only help if traffic egresses from those IPs (watch split-tunnel VPN).</li>
+<li>Policy changes can take a few minutes to apply; existing tokens live until refresh unless Continuous Access Evaluation kicks in.</li>
+</ul></div>
+</div></div>
+</div></section>
+
+<section class="band sec" id="sso"><div class="wrap">
+<h2>SSO app integrations: most failures are config mismatches</h2>
+<div class="cols"><div>
+<h3>SAML app fails to sign in</h3>
+<ol class="flow">
+<li>Read the AADSTS code on the error page; it usually names the problem.</li>
+<li>Capture the SAML request/response with a browser SAML tracer.</li>
+<li>Compare Identifier (Entity ID), Reply URL (ACS) and NameID format with what the app expects.</li>
+<li>Check the user (or their group) is assigned to the app if assignment is required.</li>
+<li>Check the app has the current signing certificate.</li>
+</ol>
+<div class="tbl"><table>
+<thead><tr><th>Code</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>AADSTS50011</td><td>Reply URL in request doesn't match the app's configured reply URLs</td></tr>
+<tr><td>AADSTS700016</td><td>App identifier not found in the tenant (wrong Entity ID / wrong tenant)</td></tr>
+<tr><td>AADSTS50105</td><td>User not assigned to the app</td></tr>
+<tr><td>AADSTS65001</td><td>Consent not granted for the requested permissions</td></tr>
+</tbody></table></div>
+</div><div>
+<h3>Things to remember</h3>
+<ul>
+<li>SAML signing certificates in enterprise apps expire (3 years by default when created there). Set notification emails and track expiry; rolling one means updating the app side too.</li>
+<li>Provisioning (SCIM) is separate from SSO: a user can sign in but not exist in the app if provisioning fails. Check provisioning logs.</li>
+<li>Review admin consent requests and OAuth grants: risky consent is a common attack path.</li>
+<li>Prefer groups for assignment; nested groups aren't supported for app assignment.</li>
+</ul>
+<div class="cb"><pre><span class="c"># Enterprise apps with SAML certs expiring within 60 days</span>
+Connect-MgGraph -Scopes "Application.Read.All"
+Get-MgServicePrincipal -All -Property DisplayName,KeyCredentials |
+  ForEach { $n=$_.DisplayName; $_.KeyCredentials |
+    Where { $_.EndDateTime -lt (Get-Date).AddDays(60) } |
+    Select @{n='App';e={$n}},Usage,EndDateTime }
+
+<span class="c"># App registrations with secrets/certs expiring soon</span>
+Get-MgApplication -All -Property DisplayName,PasswordCredentials,KeyCredentials |
+  ForEach { $a=$_.DisplayName; @($_.PasswordCredentials)+@($_.KeyCredentials) |
+    Where EndDateTime -lt (Get-Date).AddDays(60) | Select @{n='App';e={$a}},EndDateTime }</pre></div>
+</div></div>
+</div></section>
+
+<section class="band sec" id="adfs"><div class="wrap">
+<h2>ADFS: watch the certificates, plan the migration</h2>
+<div class="cols"><div>
+<h3>Everyone's federated sign-in broke at once</h3>
+<ol class="flow">
+<li>Token-signing or token-decrypting cert expired or rolled? Relying parties (and Entra, for federated domains) must have the new one.</li>
+<li>SSL (service communications) cert expired on ADFS or WAP servers?</li>
+<li>WAP proxy trust broken (often after long downtime)? Re-establish the trust.</li>
+<li>Check the <b>AD FS/Admin</b> event log on the ADFS servers.</li>
+<li>Time skew between ADFS, DCs and the app.</li>
+</ol>
+<div class="gotcha"><h3>Gotchas</h3><ul>
+<li>With <code>AutoCertificateRollover</code> on, ADFS creates new token certs ahead of expiry; partners that don't read federation metadata need a manual update.</li>
+<li>Microsoft's guidance is to move apps and authentication from ADFS to Entra ID (PHS or PTA plus Entra SSO) to reduce on-prem attack surface.</li>
+<li>Keep Password Hash Sync on even when federated: it is your fallback if ADFS fails and it enables leaked-credential detection.</li>
+</ul></div>
+</div><div>
+<h3>Commands (on an ADFS server)</h3>
+<div class="cb"><pre>Get-AdfsProperties | Select HostName,AutoCertificateRollover,CertificateDuration
+Get-AdfsCertificate | Select CertificateType,IsPrimary,@{n='Expires';e={$_.Certificate.NotAfter}}
+Get-AdfsSslCertificate
+Get-AdfsRelyingPartyTrust | Select Name,Enabled,MonitoringEnabled,LastMonitoredTime
+Update-AdfsRelyingPartyTrust -TargetName "Contoso App"     <span class="c"># re-read partner metadata</span>
+
+<span class="c"># Test page (turn off again afterwards)</span>
+Set-AdfsProperties -EnableIdpInitiatedSignonPage $true
+<span class="c"># browse https://sts.example.com/adfs/ls/idpinitiatedsignon.aspx</span>
+
+<span class="c"># Recent errors</span>
+Get-WinEvent -LogName 'AD FS/Admin' -MaxEvents 50 | Where Level -le 3</pre></div>
+</div></div>
+</div></section>
+
+<section class="band sec weak" id="pki"><div class="wrap">
+<h2>PKI / AD CS: most outages are an expired CRL or cert <span class="tag">Drill this</span></h2>
+<p>A certificate is only trusted if the client can build the chain to a trusted root <b>and</b> check revocation for each link. If the CRL at the CDP URL is unreachable or past its Next Update date, validation fails even though every certificate is "valid".</p>
+<div class="cols"><div>
+<h3>"Certificate errors everywhere" flow</h3>
+<ol class="flow">
+<li>Run <code>certutil -verify -urlfetch</code> on an affected cert. It tests every AIA and CDP URL in the chain and shows which one fails.</li>
+<li>Open <b>pkiview.msc</b> (Enterprise PKI): red/yellow means expired or expiring CRLs, certs or unreachable locations.</li>
+<li>Offline root's CRL expired? Bring the root online, publish a new CRL (<code>certutil -crl</code>), copy it to the CDP locations, take the root offline again.</li>
+<li>Issuing CA's CRL not publishing? Check the CA service is running and the CDP share/HTTP path is writable and reachable.</li>
+<li>Certificate itself expired? Check autoenrollment and the template permissions (Enroll + Autoenroll).</li>
+</ol>
+<h3>Autoenrollment not issuing</h3>
+<ol class="flow">
+<li>GPO "Certificate Services Client - Auto-Enrollment" enabled for user or computer?</li>
+<li>Template published on the CA, and the requester's group has Read, Enroll, Autoenroll?</li>
+<li>Trigger it: <code>certutil -pulse</code>, then check Application log (source CertificateServicesClient-AutoEnrollment).</li>
+<li>On the CA: Failed Requests and Pending Requests in certsrv.msc.</li>
+</ol>
+</div><div>
+<h3>Commands</h3>
+<div class="cb"><pre><span class="c"># Chain + revocation check, the single most useful PKI command</span>
+certutil -verify -urlfetch C:\temp\server.cer
+certutil -url C:\temp\server.cer          <span class="c"># GUI: retrieve each AIA/CDP/OCSP URL</span>
+
+<span class="c"># CA health and config</span>
+certutil -ping                            <span class="c"># is the CA answering requests?</span>
+certutil -cainfo
+certutil -getreg CA\CRLPeriod
+certutil -getreg CA\CRLPeriodUnits
+certutil -getreg CA\CRLOverlapUnits
+certutil -crl                             <span class="c"># publish new CRL now (run on the CA)</span>
+certutil -dump C:\temp\issuing.crl        <span class="c"># read This Update / Next Update</span>
+
+<span class="c"># Stores and repair</span>
+certutil -store my
+certutil -repairstore my &lt;serial&gt;          <span class="c"># re-link private key</span>
+certutil -pulse                           <span class="c"># trigger autoenrollment</span>
+certutil -dspublish -f root.crt RootCA    <span class="c"># publish root to AD</span>
+
+<span class="c"># Backup the CA (database + key), store offline</span>
+Backup-CARoleService -Path D:\CABackup -Password (Read-Host -AsSecureString)
+
+<span class="c"># Machine certs expiring in 30 days</span>
+Get-ChildItem Cert:\LocalMachine\My |
+  Where NotAfter -lt (Get-Date).AddDays(30) | Select Subject,NotAfter,Thumbprint
+
+<span class="c"># Same idea from Linux / any HTTPS endpoint</span>
+openssl s_client -connect app.example.com:443 -servername app.example.com -showcerts &lt;/dev/null
+openssl x509 -in cert.pem -noout -subject -issuer -dates -ext subjectAltName</pre></div>
+<div class="gotcha"><h3>Gotchas</h3><ul>
+<li><b>Put the offline root CRL Next Update date in a calendar</b> with weeks of lead time. When it lapses, everything under it fails.</li>
+<li>Delta CRLs use a "+" in the file name. IIS blocks that unless <code>allowDoubleEscaping</code> is enabled on the CDP virtual directory.</li>
+<li><b>Strong certificate mapping (KB5014754)</b>: DCs now enforce it. Certs used for AD logon need the SID security extension (issued by an updated online CA) or an explicit strong mapping, or Kerberos cert auth fails. Watch DC System log Kdcsvc events 39/40/41.</li>
+<li>Don't install AD CS on a domain controller. A CA's name can't be changed after install.</li>
+<li>Back up the CA private key when you build it. Without it, a rebuilt CA can't sign CRLs for the old certs.</li>
+<li>Duplicate a template before editing; changes to a template don't reissue existing certs (use "Reenroll All Certificate Holders" or supersede).</li>
+<li>SAN, not CN, is what browsers check for the host name.</li>
+</ul></div>
+</div></div>
+</div></section>
+
+<section class="band sec" id="m365"><div class="wrap">
+<h2>Microsoft 365: Exchange Online, Teams, SharePoint, OneDrive</h2>
+<div class="cols"><div>
+<h3>"Email didn't arrive"</h3>
+<ol class="flow">
+<li>Message trace (<code>Get-MessageTraceV2</code>; the old <code>Get-MessageTrace</code> is retired). Status Delivered, FilteredAsSpam, Quarantined, Failed?</li>
+<li>Quarantined? Check Defender quarantine and the policy that caught it.</li>
+<li>Inbound from outside failing? Check MX, SPF, DKIM, DMARC on the sender's and your domain.</li>
+<li>Delivered but user can't see it? Inbox rules and Junk folder, then mailbox forwarding.</li>
+</ol>
+<h3>Offboarding checklist</h3>
+<ol class="flow">
+<li>Disable account and revoke sessions.</li>
+<li>Convert mailbox to shared (if under 50 GB, no license needed) and grant the manager access.</li>
+<li>Give the manager access to the user's OneDrive before the deleted-user retention period ends (30 days by default).</li>
+<li>Remove licenses, group memberships, devices; hand over Teams/SharePoint ownership.</li>
+<li>Litigation hold if legal requires it, before deleting anything.</li>
+</ol>
+</div><div>
+<h3>Commands</h3>
+<div class="cb"><pre><span class="c"># Exchange Online</span>
+Install-Module ExchangeOnlineManagement -Scope CurrentUser
+Connect-ExchangeOnline -UserPrincipalName admin@example.com
+Get-MessageTraceV2 -RecipientAddress jdoe@example.com -StartDate (Get-Date).AddDays(-2) -EndDate (Get-Date)
+Get-EXOMailbox jdoe -PropertySets All | Select RecipientTypeDetails,ForwardingSmtpAddress,LitigationHoldEnabled
+Get-EXOMailboxStatistics jdoe | Select DisplayName,TotalItemSize,ItemCount
+Get-InboxRule -Mailbox jdoe | Select Name,Enabled,ForwardTo,RedirectTo,DeleteMessage
+Set-Mailbox jdoe -Type Shared
+Add-MailboxPermission jdoe -User manager@example.com -AccessRights FullAccess -AutoMapping $false
+Add-RecipientPermission shared@example.com -Trustee user@example.com -AccessRights SendAs
+Set-Mailbox jdoe -LitigationHoldEnabled $true
+Search-UnifiedAuditLog -StartDate (Get-Date).AddDays(-7) -EndDate (Get-Date) -UserIds jdoe@example.com -ResultSize 500
+
+<span class="c"># Mail DNS</span>
+Resolve-DnsName example.com -Type TXT | Where Strings -match 'spf'
+Resolve-DnsName _dmarc.example.com -Type TXT
+Resolve-DnsName selector1._domainkey.example.com -Type CNAME
+
+<span class="c"># Teams</span>
+Connect-MicrosoftTeams
+Get-CsOnlineUser jdoe@example.com | Select DisplayName,EnterpriseVoiceEnabled,TeamsMeetingPolicy
+Get-Team -User jdoe@example.com
+
+<span class="c"># SharePoint / OneDrive</span>
+Connect-SPOService -Url https://contoso-admin.sharepoint.com
+Get-SPOSite -IncludePersonalSite $true -Limit All -Filter "Url -like '-my.sharepoint.com/personal/'"
+Set-SPOUser -Site https://contoso-my.sharepoint.com/personal/jdoe_contoso_com -LoginName manager@example.com -IsSiteCollectionAdmin $true</pre></div>
+<div class="gotcha"><h3>Gotchas</h3><ul>
+<li>In a hybrid Exchange setup, synced users' Exchange attributes are managed on-prem with the Exchange management tools, not in the cloud.</li>
+<li>Attackers love hidden inbox rules and external forwarding: check both on any compromise.</li>
+<li>Outbound external auto-forwarding is controlled by the outbound spam policy; it's off by default.</li>
+</ul></div>
+</div></div>
+</div></section>
+
+<section class="band sec" id="vmware"><div class="wrap">
+<h2>VMware vSphere: snapshots and storage cause most pain</h2>
+<div class="cols"><div>
+<h3>VM slow or host alarms</h3>
+<ol class="flow">
+<li>Datastore near full? A full datastore pauses VMs that need to grow (thin disks, snapshots).</li>
+<li>Old snapshots? Large delta disks slow I/O; consolidate.</li>
+<li>CPU ready / memory ballooning in <code>esxtop</code> (CPU: <code>%RDY</code>; memory: <code>MCTLSZ</code>, swap).</li>
+<li>Storage path down? <code>esxcli storage core path list</code>.</li>
+<li>Logs: <code>/var/log/vmkernel.log</code>, <code>hostd.log</code>, <code>vpxa.log</code> on the host.</li>
+</ol>
+<div class="gotcha"><h3>Gotchas</h3><ul>
+<li><b>Snapshots are not backups.</b> Delete them after the change; long-lived ones grow and hurt performance.</li>
+<li>Always enter maintenance mode (DRS evacuates VMs) before patching or rebooting a host.</li>
+<li>Jumbo frames must match end to end: test with <code>vmkping -d -s 8972</code>.</li>
+<li>PowerCLI 9.x ships as <b>VCF.PowerCLI</b>; older docs say VMware.PowerCLI.</li>
+<li>vCenter appliance management (VAMI) is on port 5480. Watch vCenter's own certificates and backup schedule.</li>
+</ul></div>
+</div><div>
+<h3>Commands</h3>
+<div class="cb"><pre><span class="c"># PowerCLI</span>
+Install-Module VCF.PowerCLI -Scope CurrentUser
+Connect-VIServer vcenter.corp.example.com
+Get-VMHost | Select Name,ConnectionState,PowerState,Version,@{n='CPU%';e={[int]($_.CpuUsageMhz/$_.CpuTotalMhz*100)}}
+Get-Datastore | Select Name,@{n='FreeGB';e={[int]$_.FreeSpaceGB}},@{n='Free%';e={[int]($_.FreeSpaceGB/$_.CapacityGB*100)}} | Sort 'Free%'
+Get-VM | Get-Snapshot | Where Created -lt (Get-Date).AddDays(-3) | Select VM,Name,Created,SizeGB
+New-Snapshot -VM app01 -Name "pre-patch $(Get-Date -f yyyyMMdd)" -Memory:$false
+Get-VM app01 | Get-Snapshot | Remove-Snapshot -Confirm:$false
+Set-VMHost esx01 -State Maintenance -Evacuate
+Get-VIEvent -Start (Get-Date).AddHours(-4) -MaxSamples 200 | Where FullFormattedMessage -match 'error|fail'
+
+<span class="c"># ESXi shell (SSH / DCUI)</span>
+esxcli system version get
+esxcli network ip interface ipv4 get
+esxcli network nic list
+vmkping -I vmk1 -d -s 8972 10.10.50.12
+esxcli storage core path list | grep -i state
+esxcli storage vmfs extent list
+esxtop                                    <span class="c"># c=cpu m=mem d=disk n=net</span>
+tail -f /var/log/vmkernel.log</pre></div>
+</div></div>
+</div></section>
+
+<section class="band sec" id="infra"><div class="wrap">
+<h2>Azure Local and Dell hardware: drain, wait, then reboot</h2>
+<p>Azure Local (formerly Azure Stack HCI) is a Windows failover cluster with Storage Spaces Direct, managed and updated through Azure Arc. The key habit: storage must finish resyncing before the next node goes down.</p>
+<div class="cols"><div>
+<h3>Node maintenance flow</h3>
+<ol class="flow">
+<li><code>Get-StorageJob</code> is empty and every virtual disk is Healthy.</li>
+<li>Drain the node (<code>Suspend-ClusterNode -Drain</code>), patch/reboot.</li>
+<li>Resume it, then wait for <code>Get-StorageJob</code> to finish before touching the next node.</li>
+<li>Prefer the orchestrated solution updates (Azure portal) over manual patching on Azure Local.</li>
+</ol>
+<h3>Dell iDRAC</h3>
+<ul>
+<li>Check the System Event Log (SEL) and Lifecycle log first for hardware faults.</li>
+<li>Collect a SupportAssist/TSR collection before opening a Dell case.</li>
+<li>Keep firmware and drivers at a validated baseline (OpenManage Enterprise); on Azure Local, use the vendor solution builder extension.</li>
+</ul>
+</div><div>
+<h3>Commands</h3>
+<div class="cb"><pre><span class="c"># Cluster / Storage Spaces Direct health</span>
+Get-ClusterNode | Select Name,State
+Get-ClusterResource | Where State -ne 'Online'
+Get-VirtualDisk | Select FriendlyName,HealthStatus,OperationalStatus
+Get-PhysicalDisk | Where HealthStatus -ne 'Healthy'
+Get-StorageJob
+Get-HealthFault
+Suspend-ClusterNode -Name node02 -Drain -Wait
+Resume-ClusterNode -Name node02 -Failback Immediate
+Test-Cluster -Node node01,node02 -Include 'Storage Spaces Direct','Inventory','Network','System Configuration'
+
+<span class="c"># Dell iDRAC (racadm, local or remote with -r ip -u user -p pass)</span>
+racadm getsysinfo
+racadm getsel                             <span class="c"># system event log</span>
+racadm lclog view -n 20                    <span class="c"># lifecycle log</span>
+racadm storage get pdisks -o
+racadm techsupreport collect               <span class="c"># SupportAssist collection for Dell support</span></pre></div>
+</div></div>
+</div></section>
+
+<section class="band sec" id="bcdr"><div class="wrap">
+<h2>Rubrik and Zerto: a backup you haven't restored is a hope</h2>
+<div class="cols"><div>
+<h3>Rubrik (backup)</h3>
+<ul>
+<li>Protection is policy-based through <b>SLA Domains</b> (frequency, retention, archive, replication). Assign SLAs to VMs, hosts, databases.</li>
+<li>Daily: check failed or missed jobs and objects out of SLA compliance.</li>
+<li><b>Live Mount</b> runs a VM or database straight from backup storage for fast recovery or test restores.</li>
+<li>Snapshots are immutable; that is the ransomware story. Protect the Rubrik admin accounts with MFA and separate credentials.</li>
+<li>Test restores on a schedule and record the time each took: that's your real RTO.</li>
+</ul>
+</div><div>
+<h3>Zerto (replication / DR)</h3>
+<ul>
+<li>Continuous, journal-based replication via a <b>VRA</b> on each hypervisor host, managed by the <b>ZVM</b>. RPO is typically seconds.</li>
+<li>VMs are grouped into <b>VPGs</b> (Virtual Protection Groups) with shared journal history and boot order.</li>
+<li><b>Failover Test</b> spins up copies in an isolated network without stopping production: run it regularly.</li>
+<li><b>Move</b> is a planned migration; <b>Failover Live</b> is the real disaster button. Know the difference before you need it.</li>
+<li>Watch VPG status, RPO alerts and journal size; a journal that can't hold the history drops your recovery points.</li>
+</ul>
+<div class="gotcha"><h3>Talk like an L3 about DR</h3><ul>
+<li>RPO = how much data you can lose; RTO = how long to recover. Backup (Rubrik) covers long retention and ransomware; replication (Zerto) covers fast site failover. You usually need both.</li>
+<li>Document the DR runbook: order (DCs and DNS first, then databases, then apps), IP changes, DNS updates, who declares a disaster.</li>
+</ul></div>
+</div></div>
+</div></section>
+
+<section class="band sec" id="linux"><div class="wrap">
+<h2>Linux servers: logs, disk, services, network</h2>
+<div class="cols"><div>
+<h3>Service down flow</h3>
+<ol class="flow">
+<li><code>systemctl status app</code>: running? exit code?</li>
+<li><code>journalctl -u app -since "30 min ago"</code> for the reason.</li>
+<li>Disk full? <code>df -h</code> and <code>df -i</code> (inodes).</li>
+<li>Port listening? <code>ss -tulpn</code>. Firewall allowing it?</li>
+<li>SELinux denials? <code>ausearch -m avc -ts recent</code>.</li>
+<li>Validate config before restart (<code>nginx -t</code>, <code>sshd -t</code>, <code>apachectl configtest</code>).</li>
+</ol>
+<div class="gotcha"><h3>Gotchas</h3><ul>
+<li><code>df</code> shows full but <code>du</code> doesn't add up: a deleted file is still held open. <code>lsof +L1</code> finds it; restart that process.</li>
+<li>Auth logs are <code>/var/log/auth.log</code> (Debian/Ubuntu) or <code>/var/log/secure</code> (RHEL family).</li>
+<li>Don't disable SELinux to "fix" an app: fix labels with <code>restorecon</code> or a boolean.</li>
+<li>Run <code>sshd -t</code> and keep a second session open before reloading SSH config.</li>
+</ul></div>
+</div><div>
+<h3>Commands</h3>
+<div class="cb"><pre><span class="c"># Services and logs</span>
+systemctl status nginx ; systemctl restart nginx ; systemctl enable --now nginx
+systemctl --failed
+journalctl -u nginx --since "1 hour ago" -f
+journalctl -p err -b
+
+<span class="c"># Resources</span>
+df -h ; df -i ; free -h ; uptime
+du -xh --max-depth=1 / 2&gt;/dev/null | sort -h | tail
+find / -xdev -type f -size +1G 2&gt;/dev/null
+lsof +L1
+top / htop ; iostat -xz 2  <span class="c"># sysstat</span>
+
+<span class="c"># Network</span>
+ip -br a ; ip r ; ss -tulpn
+dig +short app.example.com ; dig @10.0.0.10 _ldap._tcp.corp.example.com SRV
+nc -zv db01 5432 ; curl -vkI https://app.example.com
+tcpdump -ni eth0 port 53
+firewall-cmd --list-all        <span class="c"># RHEL</span>
+ufw status verbose             <span class="c"># Ubuntu</span>
+
+<span class="c"># Storage (LVM grow + filesystem in one step)</span>
+lvextend -r -L +10G /dev/vg_data/lv_app
+
+<span class="c"># Users, security, patching</span>
+id jdoe ; sudo -l -U jdoe ; last -n 20 ; lastb | head
+getenforce ; ausearch -m avc -ts recent ; restorecon -Rv /var/www
+dnf check-update ; needs-restarting -r      <span class="c"># RHEL</span>
+apt update &amp;&amp; apt list --upgradable ; ls /var/run/reboot-required   <span class="c"># Ubuntu</span>
+
+<span class="c"># Join to AD with SSSD</span>
+realm discover corp.example.com
+realm join -U admin corp.example.com
+id jdoe@corp.example.com</pre></div>
+</div></div>
+</div></section>
+
+<section class="band sec" id="sec"><div class="wrap">
+<h2>Security and SOC: know the events that matter</h2>
+<div class="cols"><div>
+<h3>Windows Security event IDs</h3>
+<div class="tbl"><table>
+<thead><tr><th>ID</th><th>What it tells you</th></tr></thead><tbody>
+<tr><td>4624 / 4625</td><td>Logon success / failure (type 2 local, 3 network, 10 RDP)</td></tr>
+<tr><td>4740</td><td>Account locked out (on PDC emulator)</td></tr>
+<tr><td>4768 / 4769</td><td>Kerberos TGT / service ticket requested</td></tr>
+<tr><td>4771</td><td>Kerberos pre-authentication failed</td></tr>
+<tr><td>4776</td><td>NTLM credential validation</td></tr>
+<tr><td>4672</td><td>Special privileges assigned (admin logon)</td></tr>
+<tr><td>4720 / 4726</td><td>User created / deleted</td></tr>
+<tr><td>4728 / 4732 / 4756</td><td>Member added to global / local / universal security group</td></tr>
+<tr><td>4688</td><td>Process created (enable command-line auditing)</td></tr>
+<tr><td>4697 / 7045</td><td>Service installed (Security / System log)</td></tr>
+<tr><td>5136</td><td>Directory object modified (e.g. GPO, AdminSDHolder)</td></tr>
+<tr><td>1102</td><td>Security log cleared: always investigate</td></tr>
+</tbody></table></div>
+<h3>Hardening you should own</h3>
+<ul>
+<li>Admin tiering: domain admins only log on to DCs and privileged access workstations.</li>
+<li>Windows LAPS for local admin passwords; Protected Users group for admins.</li>
+<li>Entra PIM for just-in-time admin roles; no standing Global Admins beyond break-glass.</li>
+<li>gMSAs instead of service accounts with never-expiring passwords.</li>
+</ul>
+</div><div>
+<h3>Commands and queries</h3>
+<div class="cb"><pre><span class="c"># Failed logons in the last hour, by account and source</span>
+Get-WinEvent -FilterHashtable @{LogName='Security';Id=4625;StartTime=(Get-Date).AddHours(-1)} |
+  ForEach { [pscustomobject]@{Time=$_.TimeCreated;User=$_.Properties[5].Value;Src=$_.Properties[19].Value} } |
+  Group User,Src | Sort Count -Desc
+
+<span class="c"># Who's in privileged groups</span>
+'Domain Admins','Enterprise Admins','Schema Admins','Administrators' |
+  ForEach { $g=$_; Get-ADGroupMember $g -Recursive | Select @{n='Group';e={$g}},SamAccountName }
+
+<span class="c"># Windows LAPS</span>
+Get-LapsADPassword -Identity pc042 -AsPlainText</pre></div>
+<div class="cb"><pre><span class="c">// KQL (Sentinel / Log Analytics): failed Entra sign-ins by user and code</span>
+SigninLogs
+| where TimeGenerated &gt; ago(24h) and ResultType != "0"
+| summarize Failures=count(), IPs=dcount(IPAddress) by UserPrincipalName, ResultType
+| order by Failures desc
+
+<span class="c">// Password spray pattern: one IP, many users</span>
+SigninLogs
+| where TimeGenerated &gt; ago(1h) and ResultType == "50126"
+| summarize Users=dcount(UserPrincipalName) by IPAddress
+| where Users &gt; 10
+
+<span class="c">// Defender XDR advanced hunting: encoded PowerShell</span>
+DeviceProcessEvents
+| where Timestamp &gt; ago(7d) and FileName =~ "powershell.exe"
+| where ProcessCommandLine has_any ("-enc", "-EncodedCommand")
+| project Timestamp, DeviceName, AccountName, ProcessCommandLine</pre></div>
+<div class="gotcha"><h3>Incident habits</h3><ul>
+<li>Preserve evidence before cleanup: export logs, snapshot the VM, note times in UTC.</li>
+<li>Contain, then eradicate, then recover. Don't wipe a box before you know how it was entered.</li>
+<li>50126 = invalid username or password in Entra sign-in logs.</li>
+</ul></div>
+</div></div>
+</div></section>
+
+<section class="band sec" id="habits"><div class="wrap">
+<h2>Senior habits: how an L3 works differently</h2>
+<div class="cols"><div>
+<h3>Before any change</h3>
+<ol class="flow">
+<li>Written plan: steps, expected result, how you'll verify, how you'll roll back.</li>
+<li>Confirm a good backup or snapshot exists (and delete snapshots after).</li>
+<li>Export the current config (GPO backup, CA policy JSON, DHCP export, Get- output to CSV).</li>
+<li>Change window approved; stakeholders told; one change at a time.</li>
+<li>Test on one user, one OU, one host, one pilot group first.</li>
+</ol>
+</div><div>
+<h3>Things to remember</h3>
+<ul>
+<li>Keep a calendar of everything that expires: certificates (CA, ADFS, SAML, SSL, vCenter), CRLs, app secrets, licenses, support contracts.</li>
+<li>Two of everything critical: DCs per site, DNS servers, DHCP failover, sync server in staging mode, break-glass accounts.</li>
+<li>Automate the repeatable: if you did it three times by hand, script it, with logging and <code>-WhatIf</code>.</li>
+<li>Write the root cause after every outage: what happened, why, what stops it happening again.</li>
+<li>Escalate with evidence: error codes, correlation IDs, timestamps, what you already ruled out.</li>
+<li>Mentor L1/L2 by sending them the runbook, not just the fix.</li>
+</ul>
+</div></div>
+</div></section>
+
+<section class="band sec" id="sources"><div class="wrap">
+<h2>Sources</h2>
+<p>Checked against vendor documentation on 8 Dec 2026. Commands change; check <code>Get-Help &lt;cmdlet&gt; -Online</code> before scripting against production.</p>
+<ul class="src">
+<li><a href="https://techcommunity.microsoft.com/blog/microsoft-entra-blog/action-required-msonline-and-azuread-powershell-retirement---2025-info-and-resou/4364991">MSOnline and AzureAD PowerShell retirement (Microsoft Entra blog)</a></li>
+<li><a href="https://learn.microsoft.com/en-us/entra/identity/hybrid/connect/how-to-connect-sync-feature-scheduler">Microsoft Entra Connect Sync: Scheduler</a> and <a href="https://learn.microsoft.com/en-us/entra/identity/hybrid/connect/reference-connect-adsync">ADSync PowerShell reference</a></li>
+<li><a href="https://learn.microsoft.com/en-us/troubleshoot/entra/entra-id/user-prov-sync/troubleshoot-aad-connect-objects-attributes">Troubleshoot Entra Connect objects and attributes</a></li>
+<li><a href="https://learn.microsoft.com/entra/identity/conditional-access/what-if-tool">Conditional Access What If tool</a>, <a href="https://learn.microsoft.com/entra/identity/conditional-access/concept-conditional-access-report-only">report-only mode</a>, <a href="https://learn.microsoft.com/en-us/entra/identity/conditional-access/plan-conditional-access">plan a CA deployment</a></li>
+<li><a href="https://learn.microsoft.com/en-us/entra/identity/role-based-access-control/security-emergency-access">Manage emergency access accounts in Microsoft Entra ID</a></li>
+<li><a href="https://learn.microsoft.com/en-gb/archive/blogs/pki/basic-crl-checking-with-certutil">Basic CRL checking with certutil (Microsoft PKI blog)</a> and <a href="https://techcommunity.microsoft.com/blog/coreinfrastructureandsecurityblog/crl--aia-publishing-guidance-practical-pki-part-2/4485713">CRL and AIA publishing guidance</a></li>
+<li><a href="https://support.microsoft.com/en-us/help/5014754">KB5014754: Certificate-based authentication changes on Windows domain controllers</a></li>
+<li><a href="https://learn.microsoft.com/en-us/powershell/module/exchange/get-messagetracev2">Get-MessageTraceV2</a> and <a href="https://techcommunity.microsoft.com/t5/exchange-team-blog/announcing-general-availability-ga-of-the-new-m-trace-in/ba-p/4420243">new message trace GA announcement</a></li>
+<li><a href="https://developer.broadcom.com/tools/vcf-powercli/latest">VCF PowerCLI (Broadcom developer portal)</a></li>
+<li>Microsoft Learn cmdlet references for ActiveDirectory, DnsServer, DhcpServer, Microsoft.Graph, MicrosoftTeams, SharePoint Online, FailoverClusters and Storage modules; Dell iDRAC RACADM CLI guide; Rubrik and HPE Zerto product documentation.</li>
+</ul>
+<footer><p>Example names like corp.example.com, jdoe and app01 are placeholders: swap in your own.</p></footer>
+</div></section>
+</main>
+<button class="totop" id="totop" type="button" aria-label="Back to top">&#8593;</button>
+
+<script>
+{
+const pres=document.querySelectorAll('.cb');
+pres.forEach(b=>{const btn=document.createElement('button');btn.className='cp';btn.type='button';btn.textContent='Copy';btn.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(b.querySelector('pre').innerText);btn.textContent='Copied'}catch(e){btn.textContent='Select + copy'}setTimeout(()=>btn.textContent='Copy',1600)});b.appendChild(btn)});
+const q=document.getElementById('q'),qn=document.getElementById('qn'),none=document.getElementById('none');
+const secs=[...document.querySelectorAll('section.sec')];
+const run=()=>{const v=q.value.trim().toLowerCase();let n=0;secs.forEach(s=>{const hit=!v||s.textContent.toLowerCase().includes(v);s.classList.toggle('hide',!hit);if(hit)n++});none.style.display=v&&!n?'block':'none';qn.textContent=v?n+' of '+secs.length+' sections mention "'+q.value.trim()+'"':'Type to show only the sections that mention a word.'};
+q.addEventListener('input',run);
+document.getElementById('clr').addEventListener('click',()=>{q.value='';run();q.focus()});
+const wb=document.getElementById('wrapbtn');
+const setWrap=on=>{document.body.classList.toggle('wrap',on);wb.setAttribute('aria-pressed',String(on));try{localStorage.setItem('fs-wrap',on?'1':'0')}catch(e){}};
+let saved=null;try{saved=localStorage.getItem('fs-wrap')}catch(e){}
+setWrap(saved===null?window.matchMedia('(max-width:600px)').matches:saved==='1');
+wb.addEventListener('click',()=>setWrap(!document.body.classList.contains('wrap')));
+const tt=document.getElementById('totop');
+const onScroll=()=>tt.classList.toggle('on',window.scrollY>700);
+window.addEventListener('scroll',onScroll,{passive:true});onScroll();
+tt.addEventListener('click',()=>window.scrollTo({top:0,behavior:window.matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'}));
+}
+</script>
+</body>
+</html>
